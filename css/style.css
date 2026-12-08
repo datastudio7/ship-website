@@ -1950,6 +1950,14 @@ picture img {
     line-height: 1.7;
 }
 
+.contact-card a {
+    color: var(--accent);
+    text-decoration: none;
+}
+.contact-card a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 900px) {
     .key-features { grid-template-columns: repeat(2, 1fr); }
     .rd-band { grid-template-columns: 1fr; }
