@@ -1638,12 +1638,24 @@ body:hover .cursor-glow {
     display: inline-block;
 }
 
-/* Image Hover Zoom */
-.product-img, .case-img, .diag-img {
+/* Image Hover Zoom + Picture support */
+.product-img, .case-img, .diag-img,
+picture .product-img, picture .case-img, picture .diag-img {
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.product-card:hover .product-img {
+.product-card:hover .product-img,
+.product-card:hover picture .product-img {
     transform: scale(1.03);
+}
+picture {
+    display: block;
+    width: 100%;
+    line-height: 0;
+}
+picture img {
+    width: 100%;
+    height: auto;
+    display: block;
 }
 
 /* Section Entrance Stagger */
@@ -1660,23 +1672,32 @@ body:hover .cursor-glow {
     display: block;
     width: 100%;
     height: auto;
-    object-fit: contain;
+    max-height: 640px;
+    object-fit: cover;
+    object-position: center center;
     border-radius: var(--radius);
 }
 
-/* 产品展示图 — 满尺寸高度显示 */
+/* 产品展示图 */
 .product-card {
     position: relative;
     border-radius: var(--radius);
     overflow: hidden;
-    /* 去掉固定比例，让图片自适应高度 */
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+.product-card picture {
+    display: block;
+    width: 100%;
 }
 .product-card .product-img {
     position: relative;
     inset: auto;
     width: 100%;
     height: auto;
-    object-fit: contain;
+    max-height: 640px;
+    object-fit: cover;
+    object-position: center 30%;
     display: block;
 }
 .product-card-bg {
@@ -1742,6 +1763,11 @@ body:hover .cursor-glow {
     padding: 24px;
     overflow: hidden;
 }
+.product-diag .diag-img-wrapper picture,
+.tech-diagram .diag-img-wrapper picture {
+    display: block;
+    width: 100%;
+}
 .product-diag .diag-img-wrapper .diag-img,
 .tech-diagram .diag-img-wrapper .diag-img {
     width: 100%;
@@ -1750,6 +1776,7 @@ body:hover .cursor-glow {
     object-fit: contain;
     display: block;
     border-radius: var(--radius-sm);
+    margin: 0 auto;
 }
 
 /* Contact — 4 cards */
@@ -1765,14 +1792,20 @@ body:hover .cursor-glow {
 /* Case Image */
 .case-img-wrapper {
     width: 100%;
-    height: 180px;
+    height: 220px;
     overflow: hidden;
     border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--bg-secondary);
+}
+.case-img-wrapper picture {
+    width: 100%;
+    height: 100%;
 }
 .case-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
     display: block;
 }
 .case-card .case-header {
