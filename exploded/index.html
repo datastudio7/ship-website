@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8edef">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2325343b'/%3E%3Cpath d='M14 16h10v12h16V16h10v32H40V38H24v10H14z' fill='%23e8edef'/%3E%3Crect x='48' y='6' width='10' height='10' fill='%23d66a2c'/%3E%3C/svg%3E">
+  <title>海卫一号 · 结构拆解动画｜HYW-001 Exploded View</title>
+  <style>
+    :root {
+      --paper: oklch(0.94 0.008 210);
+      --panel: oklch(0.975 0.005 210);
+      --ink: oklch(0.25 0.025 225);
+      --muted: oklch(0.47 0.02 220);
+      --line: oklch(0.83 0.015 215);
+      --accent: oklch(0.61 0.16 48);
+      --cyan: oklch(0.55 0.09 215);
+      --shadow: 0 12px 34px oklch(0.25 0.025 225 / 0.09);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid oklch(0.61 0.12 210 / 0.4); outline-offset: 3px; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    #app { min-height: 100dvh; height: 100dvh; display: grid; grid-template-rows: 72px minmax(0, 1fr) 92px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 0 26px; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto;
+      border: 1px solid var(--ink); color: var(--ink); font: 700 12px/1 "Arial Narrow", sans-serif; letter-spacing: 0.08em;
+      position: relative;
+    }
+    .brand-mark::after { content: ""; position: absolute; width: 8px; height: 8px; right: -4px; top: -4px; background: var(--accent); }
+    h1 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: 0.03em; font-weight: 650; white-space: nowrap; }
+    .subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; letter-spacing: 0.14em; white-space: nowrap; }
+    .top-meta { display: flex; align-items: center; gap: 18px; font-size: 12px; color: var(--muted); }
+    .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); margin-right: 7px; }
+    .schematic-tag { border: 1px solid var(--line); padding: 6px 9px; letter-spacing: 0.08em; }
+    .workspace { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 282px; }
+    .viewport { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #e8edef; }
+    #stage { position: absolute; inset: 0; }
+    #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .stage-toolbar {
+      position: absolute; top: 16px; left: 18px; right: 18px; z-index: 4;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+    }
+    .tool-group { display: flex; gap: 4px; padding: 4px; background: oklch(0.975 0.005 210 / 0.93); border: 1px solid var(--line); box-shadow: 0 4px 18px oklch(0.25 0.025 225 / 0.05); pointer-events: auto; backdrop-filter: blur(8px); }
+    .tool-button {
+      min-height: 36px; border: 0; background: transparent; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 12px; transition: background 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+    }
+    .tool-button:hover { background: oklch(0.91 0.014 210); }
+    .tool-button:active { transform: scale(0.97); }
+    .tool-button.active, .tool-button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+    .tool-button svg { width: 15px; height: 15px; }
+    .view-label { color: var(--muted); padding: 0 6px; align-self: center; font-size: 10px; letter-spacing: 0.12em; }
+    #leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+    #callouts { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .callout {
+      position: absolute; top: 0; left: 0; width: 164px; min-height: 46px; padding: 7px 10px 7px 8px;
+      display: flex; align-items: center; gap: 9px; text-align: left; border: 1px solid oklch(0.77 0.02 215 / 0.85);
+      background: oklch(0.975 0.005 210 / 0.94); box-shadow: 0 4px 14px oklch(0.25 0.025 225 / 0.06);
+      pointer-events: auto; transition: border-color 150ms ease-out, background 150ms ease-out, transform 150ms ease-out;
+      backdrop-filter: blur(6px);
+    }
+    .callout:hover { border-color: var(--cyan); background: var(--panel); }
+    .callout.selected { border-color: var(--accent); }
+    .callout-index { color: var(--accent); font: 700 11px/1 "Arial Narrow", monospace; letter-spacing: 0.04em; }
+    .callout-name { display: block; font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .callout-en { display: block; margin-top: 3px; color: var(--muted); font: 8px/1.1 "Arial Narrow", sans-serif; letter-spacing: 0.09em; white-space: nowrap; }
+    .stage-note {
+      position: absolute; left: 18px; bottom: 16px; z-index: 4; pointer-events: none;
+      color: var(--muted); font-size: 11px; letter-spacing: 0.03em; background: oklch(0.975 0.005 210 / 0.82); padding: 7px 10px;
+    }
+    .stage-index { position: absolute; right: 18px; bottom: 17px; z-index: 4; pointer-events: none; color: var(--muted); font: 10px/1.4 monospace; letter-spacing: 0.08em; text-align: right; }
+    .loading {
+      position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: var(--paper);
+      transition: opacity 220ms ease-out; pointer-events: none;
+    }
+    .loading.done { opacity: 0; }
+    .loading-inner { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 0.12em; }
+    .loading-symbol { width: 48px; height: 48px; border: 1px solid var(--line); border-top-color: var(--accent); margin: 0 auto 16px; transform: rotate(45deg); }
+    .parts-panel { min-height: 0; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; z-index: 5; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 18px 14px; }
+    .panel-head h2 { margin: 0; font-size: 13px; letter-spacing: 0.08em; font-weight: 650; }
+    .panel-count { color: var(--muted); font: 11px/1 monospace; }
+    #closePanel { display: none; border: 0; background: transparent; width: 44px; height: 44px; }
+    #partList { padding: 0 10px; overflow: auto; min-height: 0; }
+    .part-item {
+      width: 100%; min-height: 47px; display: grid; grid-template-columns: 28px 1fr 18px; align-items: center; gap: 8px;
+      padding: 7px 9px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left;
+      transition: background 150ms ease-out, color 150ms ease-out;
+    }
+    .part-item:last-child { border-bottom: 1px solid var(--line); }
+    .part-item:hover { background: oklch(0.93 0.01 210); }
+    .part-item.selected { background: oklch(0.9 0.035 55); color: oklch(0.32 0.08 45); }
+    .part-number { color: var(--accent); font: 700 11px/1 monospace; }
+    .part-name { font-size: 13px; font-weight: 550; }
+    .part-arrow { width: 13px; height: 13px; color: var(--muted); }
+    .part-detail { margin-top: auto; padding: 18px; border-top: 1px solid var(--line); min-height: 130px; }
+    .detail-kicker { color: var(--accent); font: 10px/1 monospace; letter-spacing: 0.12em; margin-bottom: 8px; }
+    .part-detail h3 { margin: 0 0 8px; font-size: 14px; }
+    .part-detail p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .transport {
+      display: grid; grid-template-columns: 260px minmax(0, 1fr) 200px; align-items: center; gap: 22px;
+      padding: 0 26px; background: var(--panel); border-top: 1px solid var(--line); z-index: 5;
+    }
+    .state-buttons { display: flex; gap: 8px; }
+    .state-button { min-height: 42px; padding: 0 16px; border: 1px solid var(--line); background: transparent; font-size: 12px; transition: background 160ms ease-out, transform 160ms ease-out; }
+    .state-button:hover { background: oklch(0.92 0.012 210); }
+    .state-button:active { transform: scale(0.97); }
+    .state-button.primary { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+    .playback { display: grid; grid-template-columns: 46px 38px minmax(100px, 1fr) 96px; align-items: center; gap: 10px; }
+    .icon-button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; transition: background 160ms ease-out, transform 160ms ease-out; }
+    .icon-button:hover { background: oklch(0.92 0.012 210); }
+    .icon-button:active { transform: scale(0.96); }
+    .icon-button.play { background: var(--accent); border-color: var(--accent); color: oklch(0.98 0.01 60); }
+    .icon-button svg { width: 17px; height: 17px; }
+    #timeline { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .timecode { font: 11px/1.4 monospace; color: var(--muted); text-align: right; white-space: nowrap; }
+    .phase { justify-self: end; text-align: right; }
+    .phase-title { font-size: 12px; font-weight: 650; }
+    .phase-sub { margin-top: 5px; color: var(--muted); font: 10px/1 monospace; letter-spacing: 0.08em; }
+    #partsToggle { display: none; }
+    .mobile-scrim { display: none; }
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 240px; }
+      .transport { grid-template-columns: 200px minmax(0, 1fr) 120px; gap: 12px; padding: 0 16px; }
+      .state-button { padding: 0 11px; }
+      .top-meta .schematic-tag { display: none; }
+      .callout { width: 148px; }
+    }
+    @media (max-width: 780px) {
+      #app { grid-template-rows: 62px minmax(0, 1fr) 118px; }
+      .topbar { padding: 0 14px; }
+      .brand-mark { width: 32px; height: 32px; }
+      h1 { font-size: 15px; }
+      .subtitle { font-size: 9px; }
+      .top-meta { display: none; }
+      .workspace { grid-template-columns: 1fr; }
+      .parts-panel { display: none; position: absolute; z-index: 12; top: 62px; right: 0; bottom: 118px; width: min(310px, 88vw); box-shadow: var(--shadow); }
+      .parts-panel.open { display: flex; }
+      #closePanel { display: grid; place-items: center; }
+      #partsToggle { display: inline-flex; }
+      .mobile-scrim.open { display: block; position: fixed; inset: 62px 0 118px; z-index: 11; background: oklch(0.25 0.025 225 / 0.25); border: 0; }
+      .stage-toolbar { left: 10px; right: 10px; top: 10px; flex-wrap: wrap; }
+      .view-label, #resetView { display: none; }
+      .tool-button { padding: 0 9px; }
+      .stage-note { left: 10px; bottom: 10px; font-size: 10px; }
+      .stage-index { display: none; }
+      .callout { width: 124px; min-height: 40px; padding: 5px 6px; gap: 5px; }
+      .callout-name { font-size: 10px; }
+      .callout-en { display: none; }
+      .transport { grid-template-columns: 1fr; grid-template-rows: 42px 44px; gap: 4px; padding: 8px 12px; }
+      .state-buttons { display: none; }
+      .playback { grid-template-columns: 44px 36px minmax(80px, 1fr) 82px; gap: 6px; grid-row: 2; }
+      .phase { grid-row: 1; justify-self: stretch; display: flex; align-items: center; justify-content: space-between; }
+      .phase-sub { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-DYuzZd8E.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">HC</div>
+        <div>
+          <h1>海卫一号高臂洗船机 · 结构拆解</h1>
+          <div class="subtitle">HYW-001 HIGH-ARM SHIP CLEANING ROBOT / EXPLODED VIEW</div>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span><span class="live-dot"></span>8 个功能系统</span>
+        <span class="schematic-tag">依据照片重建 · 外观示意</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="viewport" aria-label="可交互的船体清洗机械三维拆解场景">
+        <div id="stage"></div>
+        <svg id="leaders" aria-hidden="true"></svg>
+        <div id="callouts"></div>
+        <div class="stage-toolbar">
+          <div class="tool-group" aria-label="视角切换">
+            <span class="view-label">VIEW</span>
+            <button class="tool-button active" data-view="perspective" type="button">透视</button>
+            <button class="tool-button" data-view="side" type="button">侧视</button>
+            <button class="tool-button" data-view="top" type="button">俯视</button>
+            <button class="tool-button" id="resetView" type="button" title="复位视角"><i data-lucide="rotate-ccw"></i></button>
+          </div>
+          <div class="tool-group">
+            <button class="tool-button" id="labelsToggle" type="button" aria-pressed="true"><i data-lucide="tags"></i>名称引注</button>
+            <button class="tool-button" id="partsToggle" type="button" aria-expanded="false"><i data-lucide="list"></i>部件</button>
+          </div>
+        </div>
+        <div class="stage-note">拖拽旋转 · 滚轮缩放 · 点击部件查看说明</div>
+        <div class="stage-index">MODEL HYW-001<br>16 SEC / LOOP</div>
+        <div class="loading" id="loading"><div class="loading-inner"><div class="loading-symbol"></div>正在构建机械结构</div></div>
+      </section>
+
+      <aside class="parts-panel" id="partsPanel" aria-label="部件索引">
+        <div class="panel-head">
+          <h2>部件索引</h2>
+          <span class="panel-count">01—08</span>
+          <button id="closePanel" type="button" aria-label="关闭部件索引"><i data-lucide="x"></i></button>
+        </div>
+        <div id="partList"></div>
+        <div class="part-detail" id="partDetail" aria-live="polite">
+          <div class="detail-kicker">COMPONENT NOTES</div>
+          <h3>选择一个部件</h3>
+          <p>点击模型、名称引注或上方索引，可查看该系统的功能说明。</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="transport">
+      <div class="state-buttons">
+        <button class="state-button" id="assembledButton" type="button">整机状态</button>
+        <button class="state-button primary" id="explodedButton" type="button">完全拆解</button>
+      </div>
+      <div class="playback">
+        <button class="icon-button play" id="playButton" type="button" aria-label="暂停动画"><i data-lucide="pause"></i></button>
+        <button class="icon-button" id="replayButton" type="button" aria-label="从头播放"><i data-lucide="skip-back"></i></button>
+        <input id="timeline" type="range" min="0" max="16" step="0.01" value="0" aria-label="拆解动画进度">
+        <div class="timecode" id="timecode">00:00.0<br>00:16.0</div>
+      </div>
+      <div class="phase">
+        <div class="phase-title" id="phaseTitle">整机待发</div>
+        <div class="phase-sub" id="phaseSub">ASSEMBLED / 00</div>
+      </div>
+    </footer>
+  </div>
+  <button class="mobile-scrim" id="mobileScrim" type="button" aria-label="关闭部件索引"></button>
+  <div id="hud" hidden></div>
+<a href="../index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:rgba(255,255,255,.94);color:#1a1a1a;padding:8px 16px;border-radius:22px;font:13px/1 'Noto Sans SC',sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);">← 返回产品页</a>
+</body>
+</html>
