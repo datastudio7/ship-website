@@ -22,6 +22,7 @@
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/exploded.css">
 </head>
 <body>
     <!-- Loading Screen -->
@@ -454,21 +455,86 @@
                 </div>
             </div>
 
-        <div class="tech-diagram">
-            <div class="tech-diagram-inner">
-                <div class="diag-img-wrapper">
-                    <iframe class="diag-iframe" src="./exploded/?embed=1" title="海卫一号结构拆解三维动画" loading="lazy" allow="fullscreen; xr-spatial-tracking"></iframe>
-                    <a class="diag-expand" href="./exploded/" target="_blank" rel="noopener" data-zh="全屏打开交互拆解 ↗" data-en="Open full interactive view ↗">全屏打开交互拆解 ↗</a>
-                </div>
-                <div class="tech-diagram-text">
-                    <span class="section-tag" data-zh="三维拆解" data-en="3D EXPLODED VIEW">三维拆解</span>
-                    <h2 data-zh="结构拆解动画" data-en="Interactive Exploded View">结构拆解动画</h2>
-                    <p data-zh="整机 8 大功能系统逐层展开再顺序回装，支持拖拽旋转、透视/侧视/俯视切换、部件点选查看说明——完整结构一目了然。" data-en="All 8 functional systems explode layer by layer and reassemble in sequence. Drag to rotate, switch between perspective/side/top views, and click any component for its description — the complete structure at a glance.">
-                        整机 8 大功能系统逐层展开再顺序回装，支持拖拽旋转、透视/侧视/俯视切换、部件点选查看说明——完整结构一目了然。
-                    </p>
-                </div>
-            </div>
+        <div class="section-header" style="margin-top:80px;">
+            <span class="section-tag" data-zh="三维拆解" data-en="3D EXPLODED VIEW">三维拆解</span>
+            <h2 class="section-title" data-zh="结构拆解动画" data-en="Interactive Exploded View">结构拆解动画</h2>
+            <p class="section-desc" data-zh="整机 8 大功能系统逐层展开再顺序回装，支持拖拽旋转、透视/侧视/俯视切换、部件点选查看说明——完整结构一目了然。" data-en="All 8 functional systems explode layer by layer and reassemble in sequence. Drag to rotate, switch views, and click any component for its description.">整机 8 大功能系统逐层展开再顺序回装，支持拖拽旋转、透视/侧视/俯视切换、部件点选查看说明——完整结构一目了然。</p>
         </div>
+<section id="hv3d" aria-label="海卫一号结构拆解三维动画">
+<div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">HC</div>
+        <div>
+          <h1>海卫一号高臂洗船机 · 结构拆解</h1>
+          <div class="subtitle">HYW-001 HIGH-ARM SHIP CLEANING ROBOT / EXPLODED VIEW</div>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span><span class="live-dot"></span>8 个功能系统</span>
+        <span class="schematic-tag">依据照片重建 · 外观示意</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="viewport" aria-label="可交互的船体清洗机械三维拆解场景">
+        <div id="stage"></div>
+        <svg id="leaders" aria-hidden="true"></svg>
+        <div id="callouts"></div>
+        <div class="stage-toolbar">
+          <div class="tool-group" aria-label="视角切换">
+            <span class="view-label">VIEW</span>
+            <button class="tool-button active" data-view="perspective" type="button">透视</button>
+            <button class="tool-button" data-view="side" type="button">侧视</button>
+            <button class="tool-button" data-view="top" type="button">俯视</button>
+            <button class="tool-button" id="resetView" type="button" title="复位视角"><i data-lucide="rotate-ccw"></i></button>
+          </div>
+          <div class="tool-group">
+            <button class="tool-button" id="labelsToggle" type="button" aria-pressed="true"><i data-lucide="tags"></i>名称引注</button>
+            <button class="tool-button" id="partsToggle" type="button" aria-expanded="false"><i data-lucide="list"></i>部件</button>
+          </div>
+        </div>
+        <div class="stage-note">拖拽旋转 · 滚轮缩放 · 点击部件查看说明</div>
+        <div class="stage-index">MODEL HYW-001<br>16 SEC / LOOP</div>
+        <div class="loading" id="loading"><div class="loading-inner"><div class="loading-symbol"></div>正在构建机械结构</div></div>
+      </section>
+
+      <aside class="parts-panel" id="partsPanel" aria-label="部件索引">
+        <div class="panel-head">
+          <h2>部件索引</h2>
+          <span class="panel-count">01—08</span>
+          <button id="closePanel" type="button" aria-label="关闭部件索引"><i data-lucide="x"></i></button>
+        </div>
+        <div id="partList"></div>
+        <div class="part-detail" id="partDetail" aria-live="polite">
+          <div class="detail-kicker">COMPONENT NOTES</div>
+          <h3>选择一个部件</h3>
+          <p>点击模型、名称引注或上方索引，可查看该系统的功能说明。</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="transport">
+      <div class="state-buttons">
+        <button class="state-button" id="assembledButton" type="button">整机状态</button>
+        <button class="state-button primary" id="explodedButton" type="button">完全拆解</button>
+      </div>
+      <div class="playback">
+        <button class="icon-button play" id="playButton" type="button" aria-label="暂停动画"><i data-lucide="pause"></i></button>
+        <button class="icon-button" id="replayButton" type="button" aria-label="从头播放"><i data-lucide="skip-back"></i></button>
+        <input id="timeline" type="range" min="0" max="16" step="0.01" value="0" aria-label="拆解动画进度">
+        <div class="timecode" id="timecode">00:00.0<br>00:16.0</div>
+      </div>
+      <div class="phase">
+        <div class="phase-title" id="phaseTitle">整机待发</div>
+        <div class="phase-sub" id="phaseSub">ASSEMBLED / 00</div>
+      </div>
+    </footer>
+  </div>
+<button class="mobile-scrim" id="mobileScrim" type="button" aria-label="关闭部件索引"></button>
+<div id="hud" hidden></div>
+</section>
+        <p style="text-align:center;margin-top:14px;"><a href="./exploded/" target="_blank" rel="noopener" style="font-size:13px;color:#d66a2c;text-decoration:none;" data-zh="全屏打开交互拆解 ↗" data-en="Open full interactive view ↗">全屏打开交互拆解 ↗</a></p>
     </div>
 </section>
     <section id="industry" class="industry">
@@ -931,5 +997,16 @@
     <div class="cursor-glow" id="cursor-glow"></div>
 
     <script src="js/main.js"></script>
+    <script>
+    (function(){
+      var sec=document.getElementById('hv3d');
+      if(!sec)return;
+      function load(){import('./exploded/assets/index-DYuzZd8E.js').catch(function(e){console.error('hv3d load failed',e);});}
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){load();io.disconnect();}});},{rootMargin:'400px'});
+        io.observe(sec);
+      }else{load();}
+    })();
+    </script>
 </body>
 </html>
