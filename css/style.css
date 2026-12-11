@@ -1779,6 +1779,25 @@ picture img {
     margin: 0 auto;
 }
 
+/* 内嵌三维拆解动画 */
+.tech-diagram .diag-iframe {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    display: block;
+    border-radius: var(--radius-sm);
+    background: #e8edef;
+}
+.tech-diagram .diag-expand {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--accent, #d66a2c);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+}
+.tech-diagram .diag-expand:hover { text-decoration: underline; }
+
 /* Contact — 4 cards */
 .contact-info {
     display: grid;

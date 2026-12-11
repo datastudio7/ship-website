@@ -171,8 +171,16 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
+    /* embed 模式：作为产品页内嵌组件时隐藏外壳 */
+    .embed #app { grid-template-rows: 0 minmax(0, 1fr) 0 !important; }
+    .embed .topbar, .embed .transport { display: none !important; }
+    .embed a.backlink { display: none !important; }
+    @media (max-width: 780px) {
+      .embed #app { grid-template-rows: 0 minmax(0, 1fr) 0 !important; }
+    }
   </style>
-  <script type="module" crossorigin src="./assets/index-DYuzZd8E.js"></script>
+  <script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed");</script>
+<script type="module" crossorigin src="./assets/index-DYuzZd8E.js"></script>
 </head>
 <body>
   <div id="app">
@@ -247,6 +255,6 @@
   </div>
   <button class="mobile-scrim" id="mobileScrim" type="button" aria-label="关闭部件索引"></button>
   <div id="hud" hidden></div>
-<a href="../index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:rgba(255,255,255,.94);color:#1a1a1a;padding:8px 16px;border-radius:22px;font:13px/1 'Noto Sans SC',sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);">← 返回产品页</a>
+<a class="backlink" href="../index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:rgba(255,255,255,.94);color:#1a1a1a;padding:8px 16px;border-radius:22px;font:13px/1 'Noto Sans SC',sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);">← 返回产品页</a>
 </body>
 </html>
